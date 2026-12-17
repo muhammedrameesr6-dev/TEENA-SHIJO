@@ -1164,6 +1164,19 @@ footer {
   color: var(--deep-gold);
 }
 
+/* Hidden YouTube Audio Container */
+.yt-player-hidden {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  width: 2px;
+  height: 2px;
+  opacity: 0.001;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: -1;
+}
+
 /* Floating Music Toggle */
 .music-toggle {
   position: fixed;

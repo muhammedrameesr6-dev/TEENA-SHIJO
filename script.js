@@ -148,40 +148,21 @@ if (wishForm) {
   });
 }
 
-// Background Wedding Song via YouTube IFrame API (_HyrrVDjwuY)
+// Background Wedding Song via YouTube IFrame API (_HyrrVDjwuY) — always playing
 const YOUTUBE_VIDEO_ID = "_HyrrVDjwuY";
-const musicToggle = document.getElementById("musicToggle");
-const musicLabel = document.getElementById("musicLabel");
 
 let ytPlayer = null;
 let ytReady = false;
 let isPlaying = false;
-let userPaused = false;
-let pendingPlay = true;
-
-function setPlayingUI(playing) {
-  isPlaying = playing;
-  if (musicToggle) {
-    musicToggle.classList.toggle("playing", playing);
-    musicToggle.setAttribute("aria-pressed", String(playing));
-    musicToggle.setAttribute(
-      "aria-label",
-      playing ? "Pause background wedding song" : "Play background wedding song"
-    );
-  }
-  if (musicLabel) {
-    musicLabel.textContent = playing ? "PAUSE SONG" : "PLAY SONG";
-  }
-}
 
 function tryAutoPlay() {
-  if (userPaused || isPlaying || !ytReady || !ytPlayer) return;
+  if (isPlaying || !ytReady || !ytPlayer) return;
   try {
     ytPlayer.unMute();
     ytPlayer.setVolume(100);
     ytPlayer.playVideo();
   } catch {
-    // Ignore autoplay blocks until next user gesture
+    // Wait for first user gesture if browser blocks initial autoplay
   }
 }
 
@@ -201,57 +182,31 @@ window.onYouTubeIframeAPIReady = function () {
     events: {
       onReady: () => {
         ytReady = true;
-        if (pendingPlay && !userPaused) {
-          tryAutoPlay();
-        }
+        tryAutoPlay();
       },
       onStateChange: (event) => {
         if (event.data === YT.PlayerState.PLAYING) {
-          pendingPlay = false;
-          setPlayingUI(true);
+          isPlaying = true;
         } else if (event.data === YT.PlayerState.ENDED) {
-          if (!userPaused) {
-            ytPlayer.playVideo();
-          }
+          isPlaying = false;
+          ytPlayer.playVideo();
         } else if (event.data === YT.PlayerState.PAUSED) {
-          setPlayingUI(false);
+          isPlaying = false;
         }
       },
     },
   });
 };
 
-// Unlock audio on the very first tap/click anywhere if browser blocked initial autoplay
+// Start playback on first tap/click anywhere if browser blocked initial autoplay
 ["pointerdown", "touchstart", "click", "keydown"].forEach((evt) => {
   document.addEventListener(
     evt,
     () => {
-      if (!userPaused && !isPlaying) {
+      if (!isPlaying) {
         tryAutoPlay();
       }
     },
     { passive: true }
   );
 });
-
-if (musicToggle) {
-  musicToggle.addEventListener("click", (e) => {
-    e.stopPropagation();
-    if (!ytReady || !ytPlayer) {
-      userPaused = !userPaused;
-      pendingPlay = !userPaused;
-      setPlayingUI(!userPaused);
-      return;
-    }
-    if (isPlaying) {
-      userPaused = true;
-      ytPlayer.pauseVideo();
-      setPlayingUI(false);
-    } else {
-      userPaused = false;
-      ytPlayer.unMute();
-      ytPlayer.playVideo();
-      setPlayingUI(true);
-    }
-  });
-}

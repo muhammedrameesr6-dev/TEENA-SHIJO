@@ -156,7 +156,8 @@ const musicLabel = document.getElementById("musicLabel");
 let ytPlayer = null;
 let ytReady = false;
 let isPlaying = false;
-let pendingPlay = false;
+let userPaused = false;
+let pendingPlay = true;
 
 function setPlayingUI(playing) {
   isPlaying = playing;
@@ -173,13 +174,24 @@ function setPlayingUI(playing) {
   }
 }
 
+function tryAutoPlay() {
+  if (userPaused || isPlaying || !ytReady || !ytPlayer) return;
+  try {
+    ytPlayer.unMute();
+    ytPlayer.setVolume(100);
+    ytPlayer.playVideo();
+  } catch {
+    // Ignore autoplay blocks until next user gesture
+  }
+}
+
 window.onYouTubeIframeAPIReady = function () {
   ytPlayer = new YT.Player("ytPlayer", {
     width: "2",
     height: "2",
     videoId: YOUTUBE_VIDEO_ID,
     playerVars: {
-      autoplay: 0,
+      autoplay: 1,
       controls: 0,
       loop: 1,
       playlist: YOUTUBE_VIDEO_ID,
@@ -189,19 +201,19 @@ window.onYouTubeIframeAPIReady = function () {
     events: {
       onReady: () => {
         ytReady = true;
-        if (pendingPlay) {
-          pendingPlay = false;
-          ytPlayer.playVideo();
-          setPlayingUI(true);
+        if (pendingPlay && !userPaused) {
+          tryAutoPlay();
         }
       },
       onStateChange: (event) => {
         if (event.data === YT.PlayerState.PLAYING) {
+          pendingPlay = false;
           setPlayingUI(true);
-        } else if (
-          event.data === YT.PlayerState.PAUSED ||
-          event.data === YT.PlayerState.ENDED
-        ) {
+        } else if (event.data === YT.PlayerState.ENDED) {
+          if (!userPaused) {
+            ytPlayer.playVideo();
+          }
+        } else if (event.data === YT.PlayerState.PAUSED) {
           setPlayingUI(false);
         }
       },
@@ -209,18 +221,35 @@ window.onYouTubeIframeAPIReady = function () {
   });
 };
 
+// Unlock audio on the very first tap/click anywhere if browser blocked initial autoplay
+["pointerdown", "touchstart", "click", "keydown"].forEach((evt) => {
+  document.addEventListener(
+    evt,
+    () => {
+      if (!userPaused && !isPlaying) {
+        tryAutoPlay();
+      }
+    },
+    { passive: true }
+  );
+});
+
 if (musicToggle) {
   musicToggle.addEventListener("click", (e) => {
     e.stopPropagation();
     if (!ytReady || !ytPlayer) {
-      pendingPlay = !pendingPlay;
-      setPlayingUI(pendingPlay);
+      userPaused = !userPaused;
+      pendingPlay = !userPaused;
+      setPlayingUI(!userPaused);
       return;
     }
     if (isPlaying) {
+      userPaused = true;
       ytPlayer.pauseVideo();
       setPlayingUI(false);
     } else {
+      userPaused = false;
+      ytPlayer.unMute();
       ytPlayer.playVideo();
       setPlayingUI(true);
     }

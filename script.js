@@ -1,6 +1,5 @@
-// Set the wedding date here in ISO format (e.g. "2027-01-16T15:00:00+05:30")
-// to activate the live countdown timer.
-const WEDDING_DATE_ISO = null;
+// Countdown target: Engagement on January 17, 2027 at 12:00 PM IST
+const WEDDING_DATE_ISO = "2027-01-17T12:00:00+05:30";
 
 // Mobile navigation toggle
 const menuButton = document.getElementById("menuButton");

@@ -1164,6 +1164,63 @@ footer {
   color: var(--deep-gold);
 }
 
+/* Floating Music Toggle */
+.music-toggle {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background-color: rgba(255, 253, 249, 0.92);
+  backdrop-filter: blur(6px);
+  border: 1px solid #aa875077;
+  color: var(--deep-gold);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  box-shadow: 0 8px 24px rgba(81, 69, 58, 0.12);
+  transition: background-color 0.25s ease, color 0.25s ease, transform 0.2s ease;
+}
+
+.music-toggle:hover {
+  transform: translateY(-2px);
+  background-color: var(--deep-gold);
+  color: #fff8f0;
+}
+
+.music-toggle.playing {
+  background-color: var(--deep-gold);
+  color: #fff8f0;
+  border-color: var(--deep-gold);
+}
+
+.music-icon {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.music-toggle.playing .music-icon {
+  animation: gentlePulse 2.4s ease-in-out infinite;
+}
+
+@keyframes gentlePulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.12);
+    opacity: 0.78;
+  }
+}
+
 /* Lightbox */
 .lightbox {
   position: fixed;

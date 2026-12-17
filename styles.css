@@ -332,6 +332,15 @@ h3 {
   white-space: nowrap;
 }
 
+.date-highlight {
+  color: #5e3122;
+  font-weight: 600;
+  background-color: rgba(170, 135, 80, 0.16);
+  border: 1px solid #aa875088;
+  padding: 6px 14px;
+  border-radius: 999px;
+}
+
 .date-center {
   display: flex;
   flex-direction: column;
